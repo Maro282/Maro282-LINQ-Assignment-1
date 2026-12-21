@@ -458,4 +458,42 @@ var hardestCourses = db.EnrollmentList
 
 // ================== 19 =================
 
+var graded = db.EnrollmentList
+    .Where(e => e.Student.StudentNumber == "S202300178" && e.FinalGrade != null)
+    .Select(e => new
+    {
+        e.Section.Term.Name,
+        e.Section.Course.Code,
+        e.FinalGrade,
+        e.Section.Course.CreditHours
+
+    });
+
+//foreach (var row in graded)
+//{
+//    Console.WriteLine($"{row.Name} | {row.Code} | {row.FinalGrade} | {row.CreditHours} credit hours");
+//}
+
+
+
+// ================== 20 =================
+
+var fullCapacityCourses = db.CourseList
+    .Where(c =>
+            c.Sections.Any(s => s.Term.TermCode == "2026-SPRING") &&  // Sure that course has sections in this term
+            c.Sections.Where(s => s.Term.TermCode == "2026-SPRING") // get all sections of course in this term
+            .All(s =>
+            s.Enrollments.Count(e => e.EnrollmentStatus.Code == "ENROLLED") * 100 >= s.Capacity * 80
+            && s.Enrollments.Any(e => e.EnrollmentStatusId == 3))) // making sure that each course has a 80% full or more with a waited list students
+    .Select(c => new
+    {
+        c.Code,
+        TotalSection = c.Sections.Count(s => s.Term.TermCode == "2026-SPRING")
+
+    });
+
+foreach (var c in fullCapacityCourses)
+{
+    Console.WriteLine($"{c.Code} : {c.TotalSection} sections");
+}
 
